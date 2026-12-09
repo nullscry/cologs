@@ -1,8 +1,7 @@
+import logging
 import os
 import shutil
 import sys
-
-import logging
 
 import pytest
 
