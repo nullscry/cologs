@@ -33,9 +33,9 @@ cologs.critical("Critical message")
 The same records, without color codes, go to `logs/cologs.log`:
 
 ```text
-[Wed, 09 Dec 2026 15:29:40] DEBUG [example.py.<module>:4] Debug message
-[Wed, 09 Dec 2026 15:29:40] INFO [example.py.<module>:5] Info message
-[Wed, 09 Dec 2026 15:29:40] WARNING [example.py.<module>:6] Warning message
-[Wed, 09 Dec 2026 15:29:40] ERROR [example.py.<module>:7] Error message
-[Wed, 09 Dec 2026 15:29:40] CRITICAL [example.py.<module>:8] Critical message
+[Wed, 09 Dec 2026 15:31:44] DEBUG [example.py.<module>:4] Debug message
+[Wed, 09 Dec 2026 15:31:44] INFO [example.py.<module>:5] Info message
+[Wed, 09 Dec 2026 15:31:44] WARNING [example.py.<module>:6] Warning message
+[Wed, 09 Dec 2026 15:31:44] ERROR [example.py.<module>:7] Error message
+[Wed, 09 Dec 2026 15:31:44] CRITICAL [example.py.<module>:8] Critical message
 ```
