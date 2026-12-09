@@ -1,16 +1,16 @@
 [build-system]
-requires = ["flit_core >=3.2,<4"]
+requires = ["flit_core >=4.2,<5"]
 build-backend = "flit_core.buildapi"
 
 [project]
 name = "cologs"
 authors = [{name = "nullscry", email = "nullscry@nullscry.com"}]
 readme = "README.md"
-license = {file = "LICENSE"}
+license = "MIT"
+license-files = ["LICENSE"]
 requires-python = ">=3.11"
 keywords = ["logging", "colors", "logger", "terminal"]
 classifiers = [
-    "License :: OSI Approved :: GNU General Public License v3 or later (GPLv3+)",
     "Operating System :: OS Independent",
     "Programming Language :: Python :: 3",
     "Programming Language :: Python :: 3 :: Only",

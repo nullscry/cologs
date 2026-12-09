@@ -4,6 +4,7 @@
 
 ### Changed
 
+- Relicensed from GPL-3.0 to MIT.
 - Requires Python 3.11 or newer (3.10 reached end of life).
 
 ## 0.3.1
