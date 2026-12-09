@@ -24,10 +24,18 @@ cologs.error("Error message")
 cologs.critical("Critical message")
 ```
 
-## STDOUT
+## Terminal output
 
-<img src="./assets/stdout.jpg" alt="cologs output as seen in terminal.">
+<img src="./assets/stdout.svg" alt="cologs output in a terminal: each log level in its own color.">
 
-## Log File
+## Log file
 
-<img src="./assets/cologs.jpg" alt="cologs output as seen in logs/cologs.log file.">
+The same records, without color codes, go to `logs/cologs.log`:
+
+```text
+[Wed, 09 Dec 2026 15:29:40] DEBUG [example.py.<module>:4] Debug message
+[Wed, 09 Dec 2026 15:29:40] INFO [example.py.<module>:5] Info message
+[Wed, 09 Dec 2026 15:29:40] WARNING [example.py.<module>:6] Warning message
+[Wed, 09 Dec 2026 15:29:40] ERROR [example.py.<module>:7] Error message
+[Wed, 09 Dec 2026 15:29:40] CRITICAL [example.py.<module>:8] Critical message
+```

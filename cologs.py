@@ -1,6 +1,6 @@
 """Colorful and Simple Logger: cologs"""
 
-__version__ = "0.3"
+__version__ = "0.3.1"
 
 import logging
 import os
@@ -69,6 +69,9 @@ def get_cologs(logger_name="", default_level=logging.DEBUG):
     log_file_path = os.path.join(folder_path, log_file_name)
     cologs = logging.getLogger(logger_name)
     cologs.setLevel(default_level)
+    if getattr(cologs, "_cologs_configured", False):
+        # Already set up by an earlier call: don't attach duplicate handlers
+        return cologs
     fh = RotatingFileHandler(log_file_path, maxBytes=2000000, backupCount=10)
     sh = logging.StreamHandler(sys.stdout)
     formatter = logging.Formatter(CustomFormatter.format_string, datefmt="%a, %d %b %Y %H:%M:%S")
@@ -76,5 +79,6 @@ def get_cologs(logger_name="", default_level=logging.DEBUG):
     sh.setFormatter(CustomFormatter())
     cologs.addHandler(fh)
     cologs.addHandler(sh)
+    cologs._cologs_configured = True
 
     return cologs

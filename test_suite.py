@@ -2,6 +2,8 @@ import os
 import shutil
 import sys
 
+import logging
+
 import pytest
 
 from cologs import COLOGS_FILE, COLOGS_FOLDER, get_cologs
@@ -129,10 +131,34 @@ def test_same_outputs():
         assert file_line == stdout_line
 
 
+def test_repeated_calls_do_not_duplicate_output():
+    log_path = os.path.join(COLOGS_FOLDER, COLOGS_FILE)
+
+    first = get_cologs()
+    second = get_cologs()
+    second.info("Only once")
+
+    assert first is second
+    with open(log_path, "r") as f:
+        assert len(f.readlines()) == 1
+
+
+def reset_logger(name=""):
+    logger = logging.getLogger(name)
+    for handler in logger.handlers[:]:
+        handler.close()
+        logger.removeHandler(handler)
+    if hasattr(logger, "_cologs_configured"):
+        del logger._cologs_configured
+
+
 @pytest.fixture(autouse=True)
 def test_folder_fixture():
     if not os.path.exists(COLOGS_FOLDER):
         os.makedirs(COLOGS_FOLDER)
+    original_stdout = sys.stdout
     with open(os.path.join(COLOGS_FOLDER, STDOUT_FILE), "w") as sys.stdout:
         yield
+    sys.stdout = original_stdout
+    reset_logger()
     shutil.rmtree(COLOGS_FOLDER)

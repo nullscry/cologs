@@ -11,4 +11,4 @@ classifiers = ["License :: OSI Approved :: GNU General Public License v3 or late
 dynamic = ["version", "description"]
 
 [project.urls]
-Home = "https://github.com/nullscry"
+Home = "https://github.com/nullscry/cologs"
