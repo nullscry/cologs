@@ -1,0 +1,13 @@
+# Changelog
+
+## 0.3.1
+
+### Fixed
+
+- Calling `get_cologs()` more than once no longer adds another set of
+  handlers each time, which printed and logged every message repeatedly.
+- Debug messages are now actually grey.
+
+## 0.3 and earlier
+
+Early releases.

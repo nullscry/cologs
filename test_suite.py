@@ -1,6 +1,5 @@
 import logging
 import os
-import shutil
 import sys
 
 import pytest
@@ -152,12 +151,13 @@ def reset_logger(name=""):
 
 
 @pytest.fixture(autouse=True)
-def test_folder_fixture():
-    if not os.path.exists(COLOGS_FOLDER):
-        os.makedirs(COLOGS_FOLDER)
+def test_folder_fixture(tmp_path, monkeypatch):
+    # cologs writes to a folder relative to the current directory, so run
+    # each test inside its own temporary directory.
+    monkeypatch.chdir(tmp_path)
+    os.makedirs(COLOGS_FOLDER)
     original_stdout = sys.stdout
     with open(os.path.join(COLOGS_FOLDER, STDOUT_FILE), "w") as sys.stdout:
         yield
     sys.stdout = original_stdout
     reset_logger()
-    shutil.rmtree(COLOGS_FOLDER)
