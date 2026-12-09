@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+### Changed
+
+- Requires Python 3.11 or newer (3.10 reached end of life).
+
 ## 0.3.1
 
 ### Fixed

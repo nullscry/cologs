@@ -1,144 +1,97 @@
 import logging
 import os
-import sys
+import re
 
 import pytest
 
-from cologs import COLOGS_FILE, COLOGS_FOLDER, get_cologs
+from cologs import COLOGS_FILE, COLOGS_FOLDER, CustomFormatter, get_cologs
 
-STDOUT_FILE = "stdout.log"
-
-
-def test_levels_stdout():
-    errors = []
-
-    levels = ("Debug", "Info", "Warning", "Error", "Critical")
-
-    log_path = os.path.join(COLOGS_FOLDER, STDOUT_FILE)
-
-    cologs = get_cologs()
-    cologs.debug("")
-    cologs.info("")
-    cologs.warning("")
-    cologs.error("")
-    cologs.critical("")
-
-    with open(log_path, "r") as f:
-        lines = f.readlines()
-        for level, line in zip(levels, lines):
-            level_ = level.lower()
-            line_ = line.strip().lower()
-            if level_ not in line_:
-                errors.append(f"{level_} level not found in {line_}.")
-
-    assert not errors, "errors occured:\n{}".format("\n".join(errors))
+LEVELS = ("DEBUG", "INFO", "WARNING", "ERROR", "CRITICAL")
+MESSAGES = ("Check", "My", "Testing", "Message", "Out")
+ANSI = re.compile(r"\x1b\[[0-9;]*m")
 
 
-def test_levels_file():
-    errors = []
-
-    levels = ("Debug", "Info", "Warning", "Error", "Critical")
-
-    log_path = os.path.join(COLOGS_FOLDER, COLOGS_FILE)
-
-    cologs = get_cologs()
-    cologs.debug("")
-    cologs.info("")
-    cologs.warning("")
-    cologs.error("")
-    cologs.critical("")
-
-    with open(log_path, "r") as f:
-        lines = f.readlines()
-        for level, line in zip(levels, lines):
-            level_ = level.lower()
-            line_ = line.strip().lower()
-            if level_ not in line_:
-                errors.append(f"{level_} level not found in {line_}.")
-
-    assert not errors, "errors occured:\n{}".format("\n".join(errors))
+def log_one_of_each(cologs):
+    for level, message in zip(LEVELS, MESSAGES, strict=True):
+        getattr(cologs, level.lower())(message)
 
 
-def test_messages_stdout():
-    errors = []
-
-    messages = ("Check", "My", "Testing", "Message", "Out")
-
-    log_path = os.path.join(COLOGS_FOLDER, STDOUT_FILE)
-
-    cologs = get_cologs()
-    cologs.debug(messages[0])
-    cologs.info(messages[1])
-    cologs.warning(messages[2])
-    cologs.error(messages[3])
-    cologs.critical(messages[4])
-
-    with open(log_path, "r") as f:
-        lines = f.readlines()
-        for message, line in zip(messages, lines):
-            line_ = line.strip()
-            if message not in line_:
-                errors.append(f"{message} level not found in {line_}.")
-
-    assert not errors, "errors occured:\n{}".format("\n".join(errors))
+def file_lines():
+    with open(os.path.join(COLOGS_FOLDER, COLOGS_FILE)) as f:
+        return f.read().splitlines()
 
 
-def test_messages_file():
-    errors = []
-
-    messages = ("Check", "My", "Testing", "Message", "Out")
-
-    log_path = os.path.join(COLOGS_FOLDER, COLOGS_FILE)
-
-    cologs = get_cologs()
-    cologs.debug(messages[0])
-    cologs.info(messages[1])
-    cologs.warning(messages[2])
-    cologs.error(messages[3])
-    cologs.critical(messages[4])
-
-    with open(log_path, "r") as f:
-        lines = f.readlines()
-        for message, line in zip(messages, lines):
-            line_ = line.strip()
-            if message not in line_:
-                errors.append(f"{message} level not found in {line_}.")
-
-    assert not errors, "errors occured:\n{}".format("\n".join(errors))
+def stdout_lines(capsys):
+    return capsys.readouterr().out.splitlines()
 
 
-def test_same_outputs():
-    messages = ("Check", "My", "Testing", "Message", "Out")
+def test_file_has_each_level_and_message():
+    log_one_of_each(get_cologs())
 
-    log_file_path = os.path.join(COLOGS_FOLDER, COLOGS_FILE)
-    log_stdout_path = os.path.join(COLOGS_FOLDER, STDOUT_FILE)
-
-    cologs = get_cologs()
-    cologs.debug(messages[0])
-    cologs.info(messages[1])
-    cologs.warning(messages[2])
-    cologs.error(messages[3])
-    cologs.critical(messages[4])
-
-    with open(log_file_path, "r") as f:
-        file_lines = f.readlines()
-    with open(log_stdout_path, "r") as f:
-        stdout_lines = f.readlines()
-
-    for file_line, stdout_line in zip(file_lines, stdout_lines):
-        assert file_line == stdout_line
+    lines = file_lines()
+    assert len(lines) == len(LEVELS)
+    for level, message, line in zip(LEVELS, MESSAGES, lines, strict=True):
+        assert f"] {level} [" in line
+        assert line.endswith(message)
 
 
-def test_repeated_calls_do_not_duplicate_output():
-    log_path = os.path.join(COLOGS_FOLDER, COLOGS_FILE)
+def test_stdout_has_each_level_and_message(capsys):
+    log_one_of_each(get_cologs())
 
+    lines = stdout_lines(capsys)
+    assert len(lines) == len(LEVELS)
+    for level, message, line in zip(LEVELS, MESSAGES, lines, strict=True):
+        assert f"] {level} [" in line
+        assert message in line
+
+
+def test_stdout_is_colored_and_file_is_plain(capsys):
+    log_one_of_each(get_cologs())
+
+    colors = (
+        CustomFormatter.grey,
+        CustomFormatter.green,
+        CustomFormatter.yellow,
+        CustomFormatter.red,
+        CustomFormatter.bold_red,
+    )
+    for color, line in zip(colors, stdout_lines(capsys), strict=True):
+        assert line.startswith(color)
+        assert line.endswith(CustomFormatter.reset)
+    for line in file_lines():
+        assert not ANSI.search(line)
+
+
+def test_stdout_matches_file_apart_from_color(capsys):
+    log_one_of_each(get_cologs())
+
+    stdout = [ANSI.sub("", line) for line in stdout_lines(capsys)]
+    assert stdout == file_lines()
+
+
+def test_level_filtering():
+    cologs = get_cologs(default_level=logging.WARNING)
+    log_one_of_each(cologs)
+
+    lines = file_lines()
+    assert [line.split("] ")[1].split(" ")[0] for line in lines] == list(LEVELS[2:])
+
+
+def test_repeated_calls_do_not_duplicate_output(capsys):
     first = get_cologs()
     second = get_cologs()
     second.info("Only once")
 
     assert first is second
-    with open(log_path, "r") as f:
-        assert len(f.readlines()) == 1
+    assert len(file_lines()) == 1
+    assert len(stdout_lines(capsys)) == 1
+
+
+def test_creates_missing_log_folder(tmp_path, monkeypatch):
+    monkeypatch.chdir(tmp_path / "elsewhere")
+    get_cologs().info("hello")
+
+    assert os.path.isfile(os.path.join(COLOGS_FOLDER, COLOGS_FILE))
 
 
 def reset_logger(name=""):
@@ -146,18 +99,17 @@ def reset_logger(name=""):
     for handler in logger.handlers[:]:
         handler.close()
         logger.removeHandler(handler)
+    logger.setLevel(logging.WARNING)
     if hasattr(logger, "_cologs_configured"):
         del logger._cologs_configured
 
 
 @pytest.fixture(autouse=True)
-def test_folder_fixture(tmp_path, monkeypatch):
+def isolated_cwd(tmp_path, monkeypatch):
     # cologs writes to a folder relative to the current directory, so run
-    # each test inside its own temporary directory.
+    # each test inside its own temporary directory, with a fresh logger.
+    (tmp_path / "elsewhere").mkdir()
     monkeypatch.chdir(tmp_path)
-    os.makedirs(COLOGS_FOLDER)
-    original_stdout = sys.stdout
-    with open(os.path.join(COLOGS_FOLDER, STDOUT_FILE), "w") as sys.stdout:
-        yield
-    sys.stdout = original_stdout
+    reset_logger()
+    yield
     reset_logger()

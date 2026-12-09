@@ -10,22 +10,20 @@ jobs:
   build:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
-        with:
-          python-version: "3.13"
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v10
       - name: Check tag matches package version
         run: |
-          version=$(python -c "import cologs; print(cologs.__version__)")
+          version=$(uv run --no-project python -c "import cologs; print(cologs.__version__)")
           if [ "v$version" != "$GITHUB_REF_NAME" ]; then
             echo "Tag $GITHUB_REF_NAME does not match cologs.__version__ ($version)" >&2
             exit 1
           fi
+      - name: Test
+        run: uv run --locked pytest
       - name: Build sdist and wheel
-        run: |
-          python -m pip install --upgrade build
-          python -m build
-      - uses: actions/upload-artifact@v4
+        run: uv build
+      - uses: actions/upload-artifact@v7
         with:
           name: dist
           path: dist/
@@ -39,7 +37,7 @@ jobs:
     permissions:
       id-token: write # required for Trusted Publishing
     steps:
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v8
         with:
           name: dist
           path: dist/

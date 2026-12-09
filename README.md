@@ -8,6 +8,8 @@ A simple colorful wrapper around `logger` from Python Standard Library with no d
 ## Installation
 
 ```sh
+uv add cologs
+# or
 pip install cologs
 ```
 
@@ -38,4 +40,14 @@ The same records, without color codes, go to `logs/cologs.log`:
 [Wed, 09 Dec 2026 15:31:44] WARNING [example.py.<module>:6] Warning message
 [Wed, 09 Dec 2026 15:31:44] ERROR [example.py.<module>:7] Error message
 [Wed, 09 Dec 2026 15:31:44] CRITICAL [example.py.<module>:8] Critical message
+```
+
+## Development
+
+Uses [uv](https://docs.astral.sh/uv/) and [ruff](https://docs.astral.sh/ruff/):
+
+```sh
+uv run pytest
+uv run ruff check
+uv run ruff format
 ```
