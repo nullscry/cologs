@@ -3,7 +3,7 @@
 [![Build Status](https://github.com/nullscry/cologs/actions/workflows/ci.yml/badge.svg)](https://github.com/nullscry/cologs/actions/workflows/ci.yml)
 [![PyPI Version](https://img.shields.io/pypi/v/cologs.svg)](https://pypi.python.org/pypi/cologs)
 
-A simple colorful wrapper around `logger` from Python Standard Library with no dependencies. cologs sends its colorful output both to the terminal and into logs/cologs.log. The cologs.log file is rotated inside the logs folder when it gets large enough.
+A simple, colorful wrapper around Python's standard `logging` module, with no dependencies. cologs prints colored output to the terminal and writes the same records to `logs/cologs.log`, which is rotated when it gets large.
 
 ## Installation
 
